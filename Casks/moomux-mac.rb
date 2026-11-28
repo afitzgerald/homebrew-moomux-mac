@@ -1,8 +1,8 @@
 cask "moomux-mac" do
-  version "0.0.208"
-  sha256 "c96415080e4d94de79ff8122c699093b9ffe2bff14651cd2012bc373a2be8dae"
+  version "0.0.209"
+  sha256 "627a96034749cae2035016729c0a17a5aa64dcdff9335b46b0ffb8e97aaf2da2"
 
-  url "https://github.com/afitzgerald/moomux-mac/releases/download/v0.0.208/Moomux-v0.0.208.dmg"
+  url "https://github.com/afitzgerald/moomux-mac/releases/download/v0.0.209/Moomux-v0.0.209.dmg"
   name "Moomux"
   desc "Native macOS front end for moomux"
   homepage "https://github.com/afitzgerald/moomux-mac"
