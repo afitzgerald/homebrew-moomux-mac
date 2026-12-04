@@ -1,45 +1,29 @@
 cask "moomux-mac" do
-  version "0.0.210"
-  sha256 "c07a9778b81bca3b28bbf1d1a6ced43a9b84176424854556286531022314a115"
+  version "0.7.0"
+  sha256 "a8d1f521ba86e54e1bc864b98a466b0c04842e5d279cb2690d9bcb90fc5fb90f"
 
-  url "https://github.com/afitzgerald/moomux-mac/releases/download/v0.0.210/Moomux-v0.0.210.dmg"
+  url "https://github.com/afitzgerald/moomux-mac/releases/download/v#{version}/Moomux-v#{version}.dmg"
   name "Moomux"
-  desc "Native macOS front end for moomux"
-  homepage "https://github.com/afitzgerald/moomux-mac"
+  desc "Lists and attaches to coding-agent sessions in tmux"
+  homepage "https://github.com/afitzgerald/moomux-tauri"
 
-  depends_on macos: :sonoma
+  # The last version of this cask. Moomux moved to the moomux-tauri tap.
+  depends_on arch: :arm64
+  depends_on macos: :golden_gate
 
   app "Moomux.app"
 
-  # brew copies the downloaded image's quarantine record onto every
-  # file of the installed bundle, so the first launch after *every*
-  # install and upgrade is gated behind "Moomux is an app downloaded
-  # from the Internet. Are you sure?" — nothing opens until someone
-  # clicks through it, which reads as the app not launching. Worse
-  # when the policy record for that path is stale (0.0.26, unstapled,
-  # sat at /Applications): the process is spawned and killed ~2s
-  # later with no window and, after the first time, no dialog either.
-  #
-  # The notarization ticket stapled *into* the bundle is what proves
-  # provenance offline (see the Makefile's notarize target), so
-  # dropping the xattr gives up nothing the staple isn't already
-  # asserting — brew has already checked the image's sha256 against
-  # the line above. `postflight_steps`, not the deprecated
-  # `postflight` block; args are template-expanded, hence {{appdir}}.
-  postflight_steps do
-    run "/usr/bin/xattr",
-        args: ["-dr", "com.apple.quarantine", "{{appdir}}/Moomux.app"]
-  end
-
-  # On `brew upgrade`, brew quits a running app named here and reopens
-  # the new build afterwards (after postflight, so the xattr is gone
-  # by then). The directive is read from the *installed* cask, so the
-  # first upgrade onto this stanza still leaves the old app running.
-  # brew skips the quit when it is itself running inside the app (a
-  # Moomux pane), since quitting would kill it.
+  # On `brew upgrade`, brew quits the running app and reopens the new one.
   uninstall quit: "app.moomux.Moomux"
 
   zap trash: [
     "~/Library/Application Support/Moomux",
   ]
+
+  caveats <<~EOS
+    Moomux moved to a new tap. This cask gets no further updates. Switch with:
+      brew uninstall --cask moomux-mac
+      brew tap afitzgerald/moomux https://github.com/afitzgerald/moomux-tauri
+      brew install --cask afitzgerald/moomux/moomux
+  EOS
 end
